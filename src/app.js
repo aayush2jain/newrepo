@@ -6,6 +6,7 @@ import cors from 'cors';
 import bodyParser from "body-parser";
 import './auth/google.js'; // ⬅️ Make sure to import your strategy here
 import {OAuth2Client} from "google-auth-library";
+import { googleLogin } from "./contollers/registeruser.js";
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const app = express();
 
@@ -35,32 +36,33 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.post('/auth/google', async (req, res) => {
-  const { token } = req.body;
-  try {
-    const ticket = await client.verifyIdToken({
-      idToken: token,
-      audience: process.env.GOOGLE_CLIENT_ID
-    });
+// app.post('/auth/google', async (req, res) => {
+//   const { token } = req.body;
+//   try {
+//     const ticket = await client.verifyIdToken({
+//       idToken: token,
+//       audience: process.env.GOOGLE_CLIENT_ID
+//     });
 
-    const payload = ticket.getPayload();
-    const { name, email, picture } = payload;
+//     const payload = ticket.getPayload();
+//     const { name, email, picture } = payload;
 
-    // You can store the user in DB here
+//     // You can store the user in DB here
 
-    res.status(200).json({
-      message: 'Login successful',
-      name,
-      email,
-      picture
-    });
+//     res.status(200).json({
+//       message: 'Login successful',
+//       name,
+//       email,
+//       picture
+//     });
 
 
-  } catch (error) {
-    console.error("Error verifying token:", error);
-    res.status(401).json({ message: 'Invalid token' });
-  }
-});
+//   } catch (error) {
+//     console.error("Error verifying token:", error);
+//     res.status(401).json({ message: 'Invalid token' });
+//   }
+// });
+app.post('/auth/google',googleLogin);
 // // Google Auth Routes
 // app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'] }), (req, res) => {
 //   console.log('Google Auth initiated');

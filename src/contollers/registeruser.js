@@ -149,6 +149,7 @@ const loginUser = async (req, res, next) => {
     }
 };
 
+
 const logoutUser = async(req, res) => {
     await User.findByIdAndUpdate(
         req.user._id,
@@ -244,7 +245,15 @@ const changePassword = async(req,res)=>{
 }
 
 const googleLogin = async (req, res) => {
-    const { email, name, picture } = req.body;
+    const { token } = req.body;
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+    const { name, email, picture } = payload;
+    console.log("Google payload:", payload);
     try{
         const existingUser = await User.find({email});
         if (!existingUser.length) {
