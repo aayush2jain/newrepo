@@ -1,37 +1,33 @@
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 
+export const verifyJWT = async (req, res, next) => {
+  try {
+    const token =
+      req.cookies?.accessToken ||
+      req.header("Authorization")?.replace("Bearer ", "");
 
-export const verifyJWT = async (req,res, next) => {
-    try {
-        // console.log("verify jwt",req);
-        const token = await req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
-
-        if (!token) {
-            return res.status(401).json({ message: "Unauthorized request - No token provided" });
-        }
-
-        const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-    
-        const user = await User.findById(decodedToken?._id).select("-password -refreshToken");
-        console.log("sahi chal rha hai")
-        if (!user) {
-            console.log("401 Invalid Access Token - User not found");
-        }
-    
-        req.user = user;
-        console.log("user is",req.user);
-        next();
-    } catch (error) {
-        if (error.name === 'JsonWebTokenError') {
-            console.log("401 Invalid Access Token - JWT error:", error.message);
-          
-        } else if (error.name === 'TokenExpiredError') {
-            console.log("401 Access Token Expired - JWT error:", error.message);
-            
-        } else {
-            console.log("500 Internal Server Error:", error);
-           
-        }
+    if (!token) {
+      return res.status(401).json({ message: "Unauthorized: No token provided" });
     }
+
+    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    const user = await User.findById(decoded?._id).select("-password -refreshToken");
+
+    if (!user) {
+      return res.status(401).json({ message: "Unauthorized: Invalid user" });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    if (error.name === "JsonWebTokenError") {
+      return res.status(401).json({ message: "Invalid token" });
+    } else if (error.name === "TokenExpiredError") {
+      return res.status(401).json({ message: "Token expired" });
+    } else {
+      console.error("JWT verification failed:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  }
 };
