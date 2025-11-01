@@ -7,6 +7,8 @@ import mongoose from 'mongoose';
 import { v2 as cloudinary } from "cloudinary";
 import streamifier from 'streamifier';
 import { error } from 'console';
+import {OAuth2Client} from "google-auth-library";
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // Cloudinary configuration
 cloudinary.config({ 
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
@@ -246,7 +248,8 @@ const changePassword = async(req,res)=>{
 
 const googleLogin = async (req, res) => {
     const { token } = req.body;
-    const ticket = await client.verifyIdToken({
+    try{
+        const ticket = await client.verifyIdToken({
       idToken: token,
       audience: process.env.GOOGLE_CLIENT_ID
     });
@@ -254,7 +257,6 @@ const googleLogin = async (req, res) => {
     const payload = ticket.getPayload();
     const { name, email, picture } = payload;
     console.log("Google payload:", payload);
-    try{
         const existingUser = await User.find({email});
         if (!existingUser.length) {
             // If user does not exist, create a new user
