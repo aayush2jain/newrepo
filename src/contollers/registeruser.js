@@ -280,7 +280,7 @@ const googleLogin = async (req, res) => {
         const options = {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // Always use secure cookies in production
-            sameSite: 'Lax',  // Required for cross-origin cookies
+            sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
             maxAge: 24 * 60 * 60 * 1000 // Set the cookie expiration (1 day)
         };
 
